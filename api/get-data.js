@@ -24,9 +24,9 @@ const ALLOWED_PARAMS = new Set([
   'AA_TO_YMD'
 ]);
 
-const DATE_RE = /^\\d{8}$/;
+const DATE_RE = /^\d{8}$/;
 const CODE_RE = /^[A-Za-z0-9]{1,10}$/;
-const SCHOOL_CODE_RE = /^\\d{1,12}$/;
+const SCHOOL_CODE_RE = /^\d{1,12}$/;
 
 function sendError(res, status, message) {
   res.setHeader('Cache-Control', 'no-store');
@@ -58,8 +58,10 @@ function validateRequest(urlPath, params) {
   for (const key of ['ALL_TI_YMD', 'MLSV_YMD', 'AA_FROM_YMD', 'AA_TO_YMD']) {
     if (params[key] && !DATE_RE.test(params[key])) return '날짜 형식은 YYYYMMDD여야 합니다.';
   }
-  if (params.GRADE && !/^\\d{1,2}$/.test(params.GRADE)) return '학년 값이 올바르지 않습니다.';
-  if (params.CLASS_NM && !/^\\d{1,3}$/.test(params.CLASS_NM)) return '반 값이 올바르지 않습니다.';
+  if (params.pIndex && (!/^\d{1,5}$/.test(params.pIndex) || Number(params.pIndex) < 1)) return '페이지 값이 올바르지 않습니다.';
+  if (params.pSize && (!/^\d{1,3}$/.test(params.pSize) || Number(params.pSize) < 1 || Number(params.pSize) > 300)) return '조회 개수가 올바르지 않습니다.';
+  if (params.GRADE && !/^\d{1,2}$/.test(params.GRADE)) return '학년 값이 올바르지 않습니다.';
+  if (params.CLASS_NM && !/^\d{1,3}$/.test(params.CLASS_NM)) return '반 값이 올바르지 않습니다.';
   if (params.AA_FROM_YMD && params.AA_TO_YMD && params.AA_FROM_YMD > params.AA_TO_YMD) return '조회 날짜 범위가 올바르지 않습니다.';
 
   return null;
