@@ -119,7 +119,9 @@ export default async function handler(req, res) {
     );
 
     if (!upstream.ok) {
-      return sendError(res, 502, '학교 정보 서버에서 응답을 받지 못했습니다.');
+      const upstreamBody = await upstream.text();
+      console.error('NEIS upstream HTTP error:', upstream.status, upstreamBody.slice(0, 1000));
+      return sendError(res, 502, `학교 정보 서버 오류 (HTTP ${upstream.status}). Vercel 로그를 확인해 주세요.`);
     }
 
     const data = await upstream.json();
