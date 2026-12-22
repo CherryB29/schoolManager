@@ -93,14 +93,9 @@ export default async function handler(req, res) {
   const validationError = validateRequest(urlPath, params);
   if (validationError) return sendError(res, 400, validationError);
 
-  const searchParams = new URLSearchParams({
-    KEY: NEIS_KEY,
-    Type: 'json',
-    pIndex: '1',
-    pSize: urlPath === 'SchoolSchedule' ? '300' : '100',
-    ...params,
-    Type: 'json'
-  });
+  // Preserve the exact query parameters supplied by the existing web client.
+  // Do not inject defaults here: the production proxy forwards caller parameters as-is.
+  const searchParams = new URLSearchParams({ KEY: NEIS_KEY, ...params });
 
   const cacheSeconds = urlPath === 'schoolInfo' ? 60 : urlPath === 'SchoolSchedule' ? 900 : 300;
   res.setHeader('Cache-Control', `public, s-maxage=${cacheSeconds}, stale-while-revalidate=600`);
